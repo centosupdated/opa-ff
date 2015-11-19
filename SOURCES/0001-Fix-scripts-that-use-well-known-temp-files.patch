@@ -1,0 +1,154 @@
+From 3f4bc6b8604dec20ac035d0bd90a11b821b26285 Mon Sep 17 00:00:00 2001
+From: Brendan Cunningham <brendan.cunningham@intel.com>
+Date: Thu, 24 Sep 2015 17:08:37 -0400
+Subject: [PATCH] Fix scripts that use well-known temp files.
+
+---
+ IbaTools/FastFabric/opascpall.sh                 |  3 ---
+ IbaTools/FastFabric/opatest.sh                   |  5 +++--
+ IbaTools/opagenswitches/opagenswitches.sh        | 25 ++++++++++++------------
+ IbaTools/opaxlattopology/opaxlattopology.sh      | 20 +++++++++++++++----
+ IbaTools/opaxlattopology/opaxlattopology_cust.sh | 16 +++++++++++----
+ 5 files changed, 43 insertions(+), 26 deletions(-)
+
+diff --git a/IbaTools/FastFabric/opascpall.sh b/IbaTools/FastFabric/opascpall.sh
+index b035bab..c69b626 100755
+--- a/IbaTools/FastFabric/opascpall.sh
++++ b/IbaTools/FastFabric/opascpall.sh
+@@ -45,9 +45,6 @@ fi
+ 
+ . /opt/opa/tools/ff_funcs
+ 
+-temp=`mktemp`
+-trap "rm -f $temp" 1 2 3 9 15
+-
+ Usage_full()
+ {
+ 	echo "Usage: opascpall [-p] [-r] [-f hostfile] [-h 'hosts'] [-u user] source_file ... dest_file" >&2
+diff --git a/IbaTools/FastFabric/opatest.sh b/IbaTools/FastFabric/opatest.sh
+index 4f66d6a..6fa4bf5 100755
+--- a/IbaTools/FastFabric/opatest.sh
++++ b/IbaTools/FastFabric/opatest.sh
+@@ -49,8 +49,9 @@ then
+ 	export FF_IPOIB_SUFFIX=""
+ fi
+ 
+-temp=`mktemp`
+-trap "rm -f $temp" 1 2 3 9 15
++temp="$(mktemp --tmpdir "opatest.XXXXXX")"
++trap "rm -f $temp; exit 1" 1 2 3 9 15 
++trap "rm -f $temp" EXIT
+ 
+ # identify how we are being run, affects valid options and usage
+ mode=opatest
+diff --git a/IbaTools/opagenswitches/opagenswitches.sh b/IbaTools/opagenswitches/opagenswitches.sh
+index 9c89030..69ff510 100644
+--- a/IbaTools/opagenswitches/opagenswitches.sh
++++ b/IbaTools/opagenswitches/opagenswitches.sh
+@@ -58,19 +58,18 @@ OPA_REPORT="$BINDIR/opareport"
+ OPASAQUERY="$BINDIR/opasaquery"
+ XML_EXTRACT="$BINDIR/opaxmlextract"
+ GEN_OPASWITCHES_HELPER="$TOOLSDIR/opagenswitcheshelper"
+-FILE_OPASWITCHES="file_switches"
+-FILE_OPASWITCHES2="file_switches2"
+-FILE_LINKSUM_LEAF_EDGE="linksum_leaf_edge.csv"
+-FILE_LINKSUM_EDGE_HFI="linksum_edge_hfi.csv"
+-FILE_LINKS_LEAF_EDGE="links_leaf_edge.csv"
+-FILE_LINKS_LEAF_EDGE2="links_leaf_edge2.csv"
+-FILE_LINKS_EDGE_HFI="links_edge_hfi.csv"
+-FILE_LINKS_EDGE_HFI2="links_edge_hfi2.csv"
+-FILE_RESERVE="file_reserve"
+-FILE_TEMP="file_temp"
+-FILE_TEMP2="file_temp2"
+-FILE_DEBUG="file_debug"
+-FILE_DEBUG2="file_debug2"
++FILE_OPASWITCHES=$(mktemp "opagensw-file_switches-XXXX")
++FILE_OPASWITCHES2=$(mktemp "opagensw-file_switches2-XXXX")
++FILE_LINKSUM_LEAF_EDGE=$(mktemp "opagensw-linksum_leaf_edge-XXXX.csv")
++FILE_LINKSUM_EDGE_HFI=$(mktemp "opagensw-linksum_edge_hfi-XXXX.csv")
++FILE_LINKS_LEAF_EDGE=$(mktemp "opagensw-links_leaf_edge-XXXX.csv")
++FILE_LINKS_LEAF_EDGE2=$(mktemp "opagensw-links_leaf_edge2-XXXX.csv")
++FILE_LINKS_EDGE_HFI=$(mktemp "opagensw-links_edge_hfi-XXXX.csv")
++FILE_LINKS_EDGE_HFI2=$(mktemp "opagensw-links_edge_hfi2-XXXX.csv")
++FILE_TEMP=$(mktemp "opagensw-1-XXXX")
++FILE_TEMP2=$(mktemp "opagensw-2-XXXX")
++FILE_DEBUG=$(mktemp "opagensw-d1-XXXX")
++FILE_DEBUG2=$(mktemp "opagensw-d2-XXXX")
+ 
+ 
+ ## Global variables:
+diff --git a/IbaTools/opaxlattopology/opaxlattopology.sh b/IbaTools/opaxlattopology/opaxlattopology.sh
+index 1fa3d92..c8335d3 100755
+--- a/IbaTools/opaxlattopology/opaxlattopology.sh
++++ b/IbaTools/opaxlattopology/opaxlattopology.sh
+@@ -103,10 +103,8 @@ FILE_CHASSIS="chassis"
+ FILE_HOSTS="hosts"
+ FILE_TOPOLOGY_OUT="topology.0:0.xml"
+ FILE_RESERVE="file_reserve"
+-FILE_TEMP="file_temp"
+-FILE_TEMP2="file_temp2"
+-FILE_DEBUG="file_debug"
+-FILE_DEBUG2="file_debug2"
++FILE_TEMP=$(mktemp "opaxlattopo-1.XXXX")
++FILE_TEMP2=$(mktemp "opaxlattopo-2.XXXX")
+ # Note: there are no real limits on numbers of groups, racks or switches;
+ #  these defines simply allow error messages before too much thrashing
+ #  takes place in cases where FILE_TOPOLOGY_LINKS has bad data
+@@ -131,6 +129,20 @@ CORE_FULL="Core Full:"
+ HFI_SUFFIX="HFI-1"
+ CAT_CHAR_CORE=" "
+ 
++function clean_tempfiles() {
++  if [ $fl_clean == 1 ]
++    then
++    rm -f $FILE_TEMP
++    rm -f $FILE_TEMP2
++    rm -f $FILE_LINKSUM
++    rm -f $FILE_LINKSUM_NOCORE
++    rm -f $FILE_LINKSUM_NOCABLE
++    rm -f $FILE_NODEFIS
++    rm -f $FILE_NODESWITCHES
++    rm -f $FILE_NODELEAVES
++    rm -f $FILE_NODECHASSIS
++  fi
++}
+ 
+ ## Global variables:
+ 
+diff --git a/IbaTools/opaxlattopology/opaxlattopology_cust.sh b/IbaTools/opaxlattopology/opaxlattopology_cust.sh
+index c926a00..8533544 100755
+--- a/IbaTools/opaxlattopology/opaxlattopology_cust.sh
++++ b/IbaTools/opaxlattopology/opaxlattopology_cust.sh
+@@ -95,10 +95,8 @@ HOST_NAME_BASE="host"
+ EDGE_NAME_BASE="opasw"
+ CORE_NAME_BASE="opacore"
+ FILE_RESERVE="file_reserve"
+-FILE_TEMP="file_temp"
+-FILE_TEMP2="file_temp2"
+-FILE_DEBUG="file_debug"
+-FILE_DEBUG2="file_debug2"
++FILE_TEMP=$(mktemp "opaxlattopo-1.XXXX")
++FILE_TEMP2=$(mktemp "opaxlattopo-2.XXXX")
+ OUTPUT_DETAIL=0
+ NODETYPE_HFI="FI"
+ NODETYPE_EDGE="SW"
+@@ -187,6 +185,16 @@ function clean_tempfiles() {
+ trap 'clean_tempfiles; exit 1' SIGINT SIGHUP SIGTERM
+ trap 'clean_tempfiles' EXIT
+ 
++function clean_tempfiles() {
++	if [ $fl_clean == 1 ]
++	then
++		rm -f $FILE_TEMP $FILE_TEMP2
++	fi
++}
++
++trap 'clean_tempfiles; exit 1' SIGINT SIGHUP SIGTERM
++trap 'clean_tempfiles' EXIT
++
+ # Output usage information
+ usage_full()
+ {
+-- 
+1.8.3.1
+
