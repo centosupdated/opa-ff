@@ -1,6 +1,6 @@
-From 74a3c20d4fba0341b9fd15d512fab3a594c10c97 Mon Sep 17 00:00:00 2001
+From 7a41e075c288b83f10c76b31dfbe2f26dc556ff3 Mon Sep 17 00:00:00 2001
 From: Honggang Li <honli@redhat.com>
-Date: Thu, 27 Sep 2018 13:48:41 +0800
+Date: Tue, 11 Jun 2019 09:33:28 -0400
 Subject: [PATCH 3/3] Replace 'strdupa' with 'strdup'
 
 Signed-off-by: Honggang Li <honli@redhat.com>
@@ -9,7 +9,7 @@ Signed-off-by: Honggang Li <honli@redhat.com>
  1 file changed, 13 insertions(+), 6 deletions(-)
 
 diff --git a/opasadb/path_tools/query/opa_osd_query.c b/opasadb/path_tools/query/opa_osd_query.c
-index c526b85..f7c3cc9 100644
+index 1f3371d..fa43c5e 100644
 --- a/opasadb/path_tools/query/opa_osd_query.c
 +++ b/opasadb/path_tools/query/opa_osd_query.c
 @@ -145,7 +145,7 @@ int main(int argc, char **argv)
@@ -37,8 +37,8 @@ index c526b85..f7c3cc9 100644
  			}
  			break;
  		case '$':
-@@ -179,7 +179,7 @@ int main(int argc, char **argv)
- 
+@@ -178,7 +178,7 @@ int main(int argc, char **argv)
+ 	print_path_record("Query Parameters", &query);
  	if ((query.pkey != 0) && (query.service_id != 0)) {
                  fprintf(stderr, "Query using both Service ID and PKey not supported\n");
 -                return -1;
@@ -46,7 +46,7 @@ index c526b85..f7c3cc9 100644
  	}
  	/*
   	 * Finds and opens the HFI.
-@@ -187,7 +187,7 @@ int main(int argc, char **argv)
+@@ -186,7 +186,7 @@ int main(int argc, char **argv)
  	hfi = op_path_find_hfi(hfi_name,&device);
  	if (!device || !hfi) {
  		fprintf(stderr, "Could not open device %s, error code %d\n", (hfi_name?hfi_name:"<null>"), errno);
@@ -55,7 +55,7 @@ index c526b85..f7c3cc9 100644
  	} else {
  		fprintf(stderr,"Using device %s\n",
  				device->name);
-@@ -202,7 +202,7 @@ int main(int argc, char **argv)
+@@ -201,7 +201,7 @@ int main(int argc, char **argv)
  		fprintf(stderr, "Could not access the Distributed SA. This may mean that\n"
  			"the ibacm/dsap has not been started, or that it has not been able\n"
  			"to contact the SA.\n");
@@ -64,7 +64,7 @@ index c526b85..f7c3cc9 100644
  	}
  
  	err = op_path_get_path_by_rec(context,
-@@ -223,5 +223,12 @@ int main(int argc, char **argv)
+@@ -222,5 +222,12 @@ int main(int argc, char **argv)
  	ibv_close_device(hfi);
  	op_path_close(context);
  
@@ -78,5 +78,5 @@ index c526b85..f7c3cc9 100644
 +	return -1;
  }
 -- 
-2.18.0
+2.20.1
 

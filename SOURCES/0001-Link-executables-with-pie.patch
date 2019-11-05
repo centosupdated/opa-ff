@@ -1,6 +1,6 @@
-From 6ff98094710c0cddb2a47e3ac55611babd7c26e0 Mon Sep 17 00:00:00 2001
+From 88089080e1abf37f782221869e46bee15399339b Mon Sep 17 00:00:00 2001
 From: Honggang Li <honli@redhat.com>
-Date: Thu, 27 Sep 2018 01:52:50 -0400
+Date: Tue, 11 Jun 2019 09:20:52 -0400
 Subject: [PATCH 1/3] Link executables with '-pie'
 
 Signed-off-by: Honggang Li <honli@redhat.com>
@@ -10,7 +10,7 @@ Signed-off-by: Honggang Li <honli@redhat.com>
  2 files changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/Esm/ib/src/linux/startup/fm_config/Makefile b/Esm/ib/src/linux/startup/fm_config/Makefile
-index cbf277f..99b3635 100644
+index c4108fa..cd3f301 100644
 --- a/Esm/ib/src/linux/startup/fm_config/Makefile
 +++ b/Esm/ib/src/linux/startup/fm_config/Makefile
 @@ -150,10 +150,10 @@ include $(TL_DIR)/Makerules/Maketargets.build
@@ -40,5 +40,5 @@ index ebf9fdf..9cd7844 100755
  endif # CMD_TARGETS_EXE non-null
  
 -- 
-2.18.0
+2.20.1
 

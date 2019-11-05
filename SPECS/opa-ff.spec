@@ -1,18 +1,17 @@
 Name:    opa-ff
 Epoch: 1
-Version: 10.7.0.0.133
-Release: 2%{?dist}
+Version: 10.9.2.2.1
+Release: 1%{?dist}
 Summary: Intel Omni-Path basic tools and libraries for fabric management
 License: BSD or GPLv2
-Url: https://github.com/01org/opa-ff
+Url: https://github.com/intel/opa-ff
 # tarball created by:
-# git clone https://github.com/01org/opa-ff.git
+# git clone https://github.com/intel/opa-ff.git
 # cd opa-ff
 # git archive --format=tar --prefix=opa-ff-%{version}/ \
-# c6b993a4c724f7f3dd3f62a8a5371b0d170b7334 | xz > opa-ff-%{version}.tar.xz
+# 99a61b0e4189cc0e812bc8737c08aa5933956082 | xz > opa-ff-%{version}.tar.xz
 Source: %{name}-%{version}.tar.xz
 
-Patch0005: 0001-Add-literal-format-strings-into-snprintf-function.patch
 Patch0006: 0001-Add-shebang-for-exp-scripts.patch
 Patch0007: update-ff-install-script.patch
 Patch0008: 0001-Link-executables-with-pie.patch
@@ -57,6 +56,14 @@ Requires: opa-basic-tools%{?_isa}
 %description -n opa-fastfabric
 Contains tools for managing fabric on a management node.
 
+%package -n opa-snapconfig
+Summary: Configure fabric with snapshot file
+AutoReq: no
+Requires: opa-fastfabric%{?_isa}
+
+%description -n opa-snapconfig
+Parse information from provided snapshot file and issue packets to program
+
 %package -n opa-libopamgt
 Summary: Omni-Path management API library
 Requires: libibumad
@@ -74,7 +81,6 @@ This package contains the necessary headers for opamgt development.
 
 %prep
 %setup -q
-%patch0005 -p1
 %patch0006 -p1
 %patch0007 -p1
 %patch0008 -p1
@@ -94,8 +100,7 @@ export release_COPT_Flags='%{optflags}'
 export release_CCOPT_Flags='%{optflags}'
 
 cd OpenIb_Host
-./ff_build.sh %{_builddir} $BUILD_ARGS
-
+OPA_FEATURE_SET= ./ff_build.sh %{_builddir} $BUILD_ARGS
 
 %install
 BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libdir} ./OpenIb_Host/ff_install.sh
@@ -123,10 +128,8 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_prefix}/lib/opa/tools/setup_self_ssh
 %{_prefix}/lib/opa/tools/usemem
 %{_prefix}/lib/opa/tools/opaipcalc
-%{_prefix}/lib/opa/.comp_fastfabric.pl
-%{_prefix}/lib/opa/.comp_oftools.pl
+%{_prefix}/lib/opa/tools/stream
 %{_mandir}/man1/opacapture.1.gz
-%{_mandir}/man1/opaconfig.1.gz
 %{_mandir}/man1/opafabricinfo.1.gz
 %{_mandir}/man1/opagetvf.1.gz
 %{_mandir}/man1/opagetvf_env.1.gz
@@ -214,6 +217,7 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_prefix}/lib/opa/tools/opagetipaddrtype
 %{_prefix}/lib/opa/tools/opafastfabric.conf.def
 %{_prefix}/lib/opa/tools/show_counts
+%{_prefix}/lib/opa/tools/opacablehealthcron
 %{_prefix}/lib/opa/tools/basic.exp
 %{_prefix}/lib/opa/tools/chassis.exp
 %{_prefix}/lib/opa/tools/chassis_configure.exp
@@ -370,6 +374,7 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %config(noreplace) %{_sysconfdir}/opa/hosts
 %config(noreplace) %{_sysconfdir}/opa/ports
 %config(noreplace) %{_sysconfdir}/opa/switches
+%config(noreplace) %{_sysconfdir}/cron.d/opa-cablehealth
 %config(noreplace) %{_prefix}/lib/opa/tools/osid_wrapper
 
 
@@ -379,24 +384,33 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_bindir}/opa_osd_exercise
 %{_bindir}/opa_osd_perf
 %{_bindir}/opa_osd_query
+%{_bindir}/opa_osd_query_many
+%{_bindir}/opa_osd_load
 %{_libdir}/ibacm
-%{_libdir}/libopasadb.so.*
+%{_libdir}/libopasadb.so*
 %{_includedir}/infiniband
 %{_mandir}/man1/opa_osd_dump.1*
 %{_mandir}/man1/opa_osd_exercise.1*
 %{_mandir}/man1/opa_osd_perf.1*
 %{_mandir}/man1/opa_osd_query.1*
 %config(noreplace) %{_sysconfdir}/rdma/dsap.conf
+%config(noreplace) %{_sysconfdir}/rdma/op_path_rec.conf
+%{_sysconfdir}/rdma/opasadb.xml
+
+%files -n opa-snapconfig
+%{_prefix}/lib/opa/tools/opasnapconfig
 
 %files -n opa-libopamgt
 %{_prefix}/lib/libopamgt.*
 
-
 %files -n opa-libopamgt-devel
 %{_includedir}/opamgt
 
-
 %changelog
+* Wed Jun 12 2019 Honggang Li <honli@redhat.com> - 10.9.2.2.1-1
+- Rebase to latest upstream release v10.9.2.2.1
+- Resolves: bz1660615
+
 * Thu Sep 27 2018 Honggang Li <honli@redhat.com> - 10.7.0.0.133-2
 - Fix annocheck issues
 - Resolves: bz1624154
