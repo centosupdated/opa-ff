@@ -1,16 +1,16 @@
-From a19986431f07165def29ff6a9154b7fe6013edda Mon Sep 17 00:00:00 2001
+From 95795231441a2fcd9b0767f65beb4a59db0b923e Mon Sep 17 00:00:00 2001
 From: Honggang Li <honli@redhat.com>
-Date: Tue, 11 Jun 2019 09:18:50 -0400
+Date: Thu, 31 Oct 2019 11:25:14 +0800
 Subject: [PATCH] update ff-install script
 
 Signed-off-by: Honggang Li <honli@redhat.com>
 ---
- OpenIb_Host/ff_filegroups.sh | 20 ++------------------
- OpenIb_Host/ff_install.sh    | 11 -----------
- 2 files changed, 2 insertions(+), 29 deletions(-)
+ OpenIb_Host/ff_filegroups.sh | 16 ++--------------
+ OpenIb_Host/ff_install.sh    |  7 -------
+ 2 files changed, 2 insertions(+), 21 deletions(-)
 
 diff --git a/OpenIb_Host/ff_filegroups.sh b/OpenIb_Host/ff_filegroups.sh
-index 9eb584d..096d1f6 100644
+index e7a0d8f..e457b6e 100644
 --- a/OpenIb_Host/ff_filegroups.sh
 +++ b/OpenIb_Host/ff_filegroups.sh
 @@ -1,5 +1,5 @@
@@ -29,7 +29,7 @@ index 9eb584d..096d1f6 100644
  	opaportconfig.1 opaportinfo.1 oparesolvehfiport.1 opasaquery.1
  	opasmaquery.1"
  
-@@ -91,20 +91,4 @@ opamgt_iba_public_headers="datatypes.h datatypes_osd.h ibyteswap.h ibyteswap_osd
+@@ -91,16 +91,4 @@ opamgt_iba_public_headers="datatypes.h datatypes_osd.h ibyteswap.h ibyteswap_osd
  	ilist.h imath.h imemory.h imemory_osd.h ipackoff.h ipackon.h ispinlock.h
  	ispinlock_osd.h statustext.h iethernet.h"
  
@@ -45,13 +45,9 @@ index 9eb584d..096d1f6 100644
 -	run_batch_script run_batch_cabletest hpl-count.diff groupstress deviation
 -	hpl-config/HPL.dat-* hpl-config/README mpicc mpif77"
 -
--shmem_apps_files="Makefile mpi_hosts.sample prepare_run README select_mpi run_barrier
--	run_get_bibw run_get_bw run_get_latency run_put_bibw run_put_bw run_put_latency
--	run_reduce run_hello run_alltoall shmem-hello.c"
--
- opasnapconfig_bin="opasnapconfig"
+ opasnapconfig_bin=
 diff --git a/OpenIb_Host/ff_install.sh b/OpenIb_Host/ff_install.sh
-index 97479fe..3da59bb 100755
+index 9430648..3da59bb 100755
 --- a/OpenIb_Host/ff_install.sh
 +++ b/OpenIb_Host/ff_install.sh
 @@ -29,10 +29,8 @@ mkdir -p ${DESTDIR}/etc/opa
@@ -61,7 +57,7 @@ index 97479fe..3da59bb 100755
 -mkdir -p ${DESTDIR}/usr/src/opamgt
  mkdir -p ${DESTDIR}/usr/share/man/man1
  mkdir -p ${DESTDIR}/usr/share/man/man8
--mkdir -p ${DESTDIR}/usr/src/opa/{mpi_apps,shmem_apps}
+-mkdir -p ${DESTDIR}/usr/src/opa/mpi_apps
  
  #Binaries and scripts installing (basic tools)
  #cd builtbin.OPENIB_FF.release
@@ -73,7 +69,7 @@ index 97479fe..3da59bb 100755
  
  OPAMGT_VERNO_MAJOR=$(cat version | cut -d . -f 1)
  
-@@ -92,14 +89,6 @@ cd ../man8
+@@ -92,10 +89,6 @@ cd ../man8
  cp -t ${DESTDIR}/usr/share/man/man8 $ff_mans
  cd ..
  
@@ -81,13 +77,9 @@ index 97479fe..3da59bb 100755
 -tar -xzf mpi_apps.tgz -C ${DESTDIR}/usr/src/opa/mpi_apps/
 -cd ../../
 -
--cd ../src/shmem/shmem_apps
--tar -xzf shmem_apps.tgz -C ${DESTDIR}/usr/src/opa/shmem_apps/
--cd ../../
--
  #Config files
  cd ../config
  cp -t ${DESTDIR}/etc/rdma dsap.conf
 -- 
-2.20.1
+2.21.0
 

@@ -1,6 +1,6 @@
 Name:    opa-ff
 Epoch: 1
-Version: 10.9.2.2.1
+Version: 10.10.0.0.445
 Release: 1%{?dist}
 Summary: Intel Omni-Path basic tools and libraries for fabric management
 License: BSD or GPLv2
@@ -9,7 +9,7 @@ Url: https://github.com/intel/opa-ff
 # git clone https://github.com/intel/opa-ff.git
 # cd opa-ff
 # git archive --format=tar --prefix=opa-ff-%{version}/ \
-# 99a61b0e4189cc0e812bc8737c08aa5933956082 | xz > opa-ff-%{version}.tar.xz
+# 9e61462bba6ffbf459848878b7147914629305a7 | xz > opa-ff-%{version}.tar.xz
 Source: %{name}-%{version}.tar.xz
 
 Patch0006: 0001-Add-shebang-for-exp-scripts.patch
@@ -55,14 +55,6 @@ Requires: opa-basic-tools%{?_isa}
 
 %description -n opa-fastfabric
 Contains tools for managing fabric on a management node.
-
-%package -n opa-snapconfig
-Summary: Configure fabric with snapshot file
-AutoReq: no
-Requires: opa-fastfabric%{?_isa}
-
-%description -n opa-snapconfig
-Parse information from provided snapshot file and issue packets to program
 
 %package -n opa-libopamgt
 Summary: Omni-Path management API library
@@ -200,6 +192,8 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_sbindir}/opapaquery
 %{_sbindir}/opashowmc
 %{_sbindir}/opa2rm
+%{_sbindir}/opaextractperf2
+%{_sbindir}/opamergeperf2
 %{_sbindir}/opafmconfigcheck
 %{_sbindir}/opafmconfigdiff
 %{_prefix}/lib/opa/tools/opaswquery
@@ -357,6 +351,8 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_mandir}/man8/opashowmc.8.gz
 %{_mandir}/man8/opaxmlextract.8.gz
 %{_mandir}/man8/opaxmlfilter.8.gz
+%{_mandir}/man8/opaextractperf2.8.gz
+%{_mandir}/man8/opamergeperf2.8.gz
 %{_mandir}/man8/opaxmlgenerate.8.gz
 %{_mandir}/man8/opaxmlindent.8.gz
 %{_mandir}/man8/opaswdisableall.8.gz
@@ -397,9 +393,6 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %config(noreplace) %{_sysconfdir}/rdma/op_path_rec.conf
 %{_sysconfdir}/rdma/opasadb.xml
 
-%files -n opa-snapconfig
-%{_prefix}/lib/opa/tools/opasnapconfig
-
 %files -n opa-libopamgt
 %{_prefix}/lib/libopamgt.*
 
@@ -407,6 +400,10 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_includedir}/opamgt
 
 %changelog
+* Thu Oct 31 2019 Honggang Li <honli@redhat.com> - 10.10.0.0.445-1
+- Rebase to latest upstream release v10.10.0.0.445
+- Resolves: bz1719671
+
 * Wed Jun 12 2019 Honggang Li <honli@redhat.com> - 10.9.2.2.1-1
 - Rebase to latest upstream release v10.9.2.2.1
 - Resolves: bz1660615
