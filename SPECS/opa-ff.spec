@@ -1,6 +1,6 @@
 Name:    opa-ff
 Epoch: 1
-Version: 10.10.0.0.445
+Version: 10.10.1.0.35
 Release: 1%{?dist}
 Summary: Intel Omni-Path basic tools and libraries for fabric management
 License: BSD or GPLv2
@@ -9,7 +9,7 @@ Url: https://github.com/intel/opa-ff
 # git clone https://github.com/intel/opa-ff.git
 # cd opa-ff
 # git archive --format=tar --prefix=opa-ff-%{version}/ \
-# 9e61462bba6ffbf459848878b7147914629305a7 | xz > opa-ff-%{version}.tar.xz
+# bd8b24a56fcb09dcf85443a487b832aad42654c2 | xz > opa-ff-%{version}.tar.xz
 Source: %{name}-%{version}.tar.xz
 
 Patch0006: 0001-Add-shebang-for-exp-scripts.patch
@@ -400,6 +400,10 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_includedir}/opamgt
 
 %changelog
+* Wed Apr 15 2020 Honggang Li <honli@redhat.com> - 10.10.1.0.35-1
+- Rebase to latest upstream release v10.10.1.0.35
+- Resolves: bz1739280
+
 * Thu Oct 31 2019 Honggang Li <honli@redhat.com> - 10.10.0.0.445-1
 - Rebase to latest upstream release v10.10.0.0.445
 - Resolves: bz1719671
