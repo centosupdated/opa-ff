@@ -1,6 +1,6 @@
-From 95795231441a2fcd9b0767f65beb4a59db0b923e Mon Sep 17 00:00:00 2001
+From 2cf055959d546fba23876797a0bbe7ac68d44a6f Mon Sep 17 00:00:00 2001
 From: Honggang Li <honli@redhat.com>
-Date: Thu, 31 Oct 2019 11:25:14 +0800
+Date: Mon, 16 Nov 2020 08:35:57 +0800
 Subject: [PATCH] update ff-install script
 
 Signed-off-by: Honggang Li <honli@redhat.com>
@@ -10,7 +10,7 @@ Signed-off-by: Honggang Li <honli@redhat.com>
  2 files changed, 2 insertions(+), 21 deletions(-)
 
 diff --git a/OpenIb_Host/ff_filegroups.sh b/OpenIb_Host/ff_filegroups.sh
-index e7a0d8f..e457b6e 100644
+index ba3aff031d7c..e457b6e4611a 100644
 --- a/OpenIb_Host/ff_filegroups.sh
 +++ b/OpenIb_Host/ff_filegroups.sh
 @@ -1,5 +1,5 @@
@@ -43,11 +43,11 @@ index e7a0d8f..e457b6e 100644
 -	run_multibw run_mpi_stress run_osu run_cabletest run_allhfilatency run_nxnlatbw
 -	run_alltoall3 run_bcast3 run_bibw3 run_bw3 run_lat3 run_mbw_mr3 run_multi_lat3
 -	run_batch_script run_batch_cabletest hpl-count.diff groupstress deviation
--	hpl-config/HPL.dat-* hpl-config/README mpicc mpif77"
+-	hpl-config/HPL.dat-* hpl-config/README mpicc mpicxx mpif77"
 -
  opasnapconfig_bin=
 diff --git a/OpenIb_Host/ff_install.sh b/OpenIb_Host/ff_install.sh
-index 9430648..3da59bb 100755
+index 9430648fcfcd..3da59bbcfdff 100755
 --- a/OpenIb_Host/ff_install.sh
 +++ b/OpenIb_Host/ff_install.sh
 @@ -29,10 +29,8 @@ mkdir -p ${DESTDIR}/etc/opa
@@ -81,5 +81,5 @@ index 9430648..3da59bb 100755
  cd ../config
  cp -t ${DESTDIR}/etc/rdma dsap.conf
 -- 
-2.21.0
+2.25.4
 

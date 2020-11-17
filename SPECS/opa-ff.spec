@@ -1,6 +1,6 @@
 Name:    opa-ff
 Epoch: 1
-Version: 10.10.1.0.35
+Version: 10.10.3.0.11
 Release: 1%{?dist}
 Summary: Intel Omni-Path basic tools and libraries for fabric management
 License: BSD or GPLv2
@@ -9,7 +9,7 @@ Url: https://github.com/intel/opa-ff
 # git clone https://github.com/intel/opa-ff.git
 # cd opa-ff
 # git archive --format=tar --prefix=opa-ff-%{version}/ \
-# bd8b24a56fcb09dcf85443a487b832aad42654c2 | xz > opa-ff-%{version}.tar.xz
+# 24a3b31bd02627015a0766c9d7050370005e0a4b | xz > opa-ff-%{version}.tar.xz
 Source: %{name}-%{version}.tar.xz
 
 Patch0006: 0001-Add-shebang-for-exp-scripts.patch
@@ -96,6 +96,8 @@ OPA_FEATURE_SET= ./ff_build.sh %{_builddir} $BUILD_ARGS
 
 %install
 BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libdir} ./OpenIb_Host/ff_install.sh
+# https://github.com/linux-rdma/rdma-core/pull/848
+(cd %{buildroot}/%{_libdir}/ibacm && ln -s libdsap.so.1.0.0 libdsap.so)
 
 %post -n opa-address-resolution -p /sbin/ldconfig
 %postun -n opa-address-resolution -p /sbin/ldconfig
@@ -400,6 +402,10 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_includedir}/opamgt
 
 %changelog
+* Mon Nov 16 2020 Honggang Li <honli@redhat.com> - 10.10.3.0.11-1
+- Rebase to latest upstream release v10.10.3.0.11
+- Resolves: bz1821734, bz1886812
+
 * Wed Apr 15 2020 Honggang Li <honli@redhat.com> - 10.10.1.0.35-1
 - Rebase to latest upstream release v10.10.1.0.35
 - Resolves: bz1739280
