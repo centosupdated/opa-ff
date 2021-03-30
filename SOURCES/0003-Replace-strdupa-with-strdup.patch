@@ -1,4 +1,4 @@
-From 7a41e075c288b83f10c76b31dfbe2f26dc556ff3 Mon Sep 17 00:00:00 2001
+From f43f9f4af179ad9a46815779e8cbe0bf97ec32cd Mon Sep 17 00:00:00 2001
 From: Honggang Li <honli@redhat.com>
 Date: Tue, 11 Jun 2019 09:33:28 -0400
 Subject: [PATCH 3/3] Replace 'strdupa' with 'strdup'
@@ -9,7 +9,7 @@ Signed-off-by: Honggang Li <honli@redhat.com>
  1 file changed, 13 insertions(+), 6 deletions(-)
 
 diff --git a/opasadb/path_tools/query/opa_osd_query.c b/opasadb/path_tools/query/opa_osd_query.c
-index 1f3371d..fa43c5e 100644
+index 2804eb245731..11725e7aa61a 100644
 --- a/opasadb/path_tools/query/opa_osd_query.c
 +++ b/opasadb/path_tools/query/opa_osd_query.c
 @@ -145,7 +145,7 @@ int main(int argc, char **argv)
@@ -78,5 +78,5 @@ index 1f3371d..fa43c5e 100644
 +	return -1;
  }
 -- 
-2.20.1
+2.25.4
 
