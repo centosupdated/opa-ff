@@ -1,19 +1,17 @@
 Name:    opa-ff
 Epoch: 1
-Version: 10.10.3.0.11
+Version: 10.11.0.1.1
 Release: 1%{?dist}
 Summary: Intel Omni-Path basic tools and libraries for fabric management
 License: BSD or GPLv2
-Url: https://github.com/intel/opa-ff
+Url: https://github.com/cornelisnetworks/opa-ff
 # tarball created by:
-# git clone https://github.com/intel/opa-ff.git
+# git clone https://github.com/cornelisnetworks/opa-ff.git
 # cd opa-ff
 # git archive --format=tar --prefix=opa-ff-%{version}/ \
-# 24a3b31bd02627015a0766c9d7050370005e0a4b | xz > opa-ff-%{version}.tar.xz
+# 33b114edae0b0e118dd61b07dd5048d7dbd96d77 | xz > opa-ff-%{version}.tar.xz
 Source: %{name}-%{version}.tar.xz
 
-Patch0006: 0001-Add-shebang-for-exp-scripts.patch
-Patch0007: update-ff-install-script.patch
 Patch0008: 0001-Link-executables-with-pie.patch
 Patch0009: 0002-Lets-build-config-decide-C-optimization-flags.patch
 Patch0010: 0003-Replace-strdupa-with-strdup.patch
@@ -41,7 +39,7 @@ Contains basic tools for fabric management necessary on all compute nodes.
 %package -n opa-address-resolution
 Summary: OPA Address Resolution manager
 Requires: opa-basic-tools%{?_isa}
-Requires: ibacm
+Requires: opa-basic-tools%{?_isa} ibacm
 
 %description -n opa-address-resolution
 This package contains the ibacm distributed SA provider (dsap) for
@@ -51,7 +49,7 @@ by dsap.
 
 %package -n opa-fastfabric
 Summary: Management level tools and scripts
-Requires: opa-basic-tools%{?_isa}
+Requires: opa-basic-tools%{?_isa} cronie
 
 %description -n opa-fastfabric
 Contains tools for managing fabric on a management node.
@@ -73,14 +71,9 @@ This package contains the necessary headers for opamgt development.
 
 %prep
 %setup -q
-%patch0006 -p1
-%patch0007 -p1
 %patch0008 -p1
 %patch0009 -p1
 %patch0010 -p1
-
-find . -type f -name '*.[ch]' -exec 'chmod' 'a-x' '{}' ';'
-find . -type f -name '*.exp'  -exec 'chmod' 'a+x' '{}' ';'
 
 # Make it possible to override hardcoded compiler flags
 sed -i -r -e 's/(release_C(C)?OPT_Flags\s*)=/\1?=/' Makerules/Target.LINUX.GNU.*
@@ -92,12 +85,12 @@ export release_COPT_Flags='%{optflags}'
 export release_CCOPT_Flags='%{optflags}'
 
 cd OpenIb_Host
-OPA_FEATURE_SET= ./ff_build.sh %{_builddir} $BUILD_ARGS
+OPA_FEATURE_SET=opa10 ./ff_build.sh %{_builddir} $BUILD_ARGS
 
 %install
 BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libdir} ./OpenIb_Host/ff_install.sh
 # https://github.com/linux-rdma/rdma-core/pull/848
-(cd %{buildroot}/%{_libdir}/ibacm && ln -s libdsap.so.1.0.0 libdsap.so)
+(cd %{buildroot}/%{_libdir}/ibacm && ln libdsap.so.1.0.0 libdsap.so)
 
 %post -n opa-address-resolution -p /sbin/ldconfig
 %postun -n opa-address-resolution -p /sbin/ldconfig
@@ -112,6 +105,7 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_sbindir}/opagetvf
 %{_sbindir}/opagetvf_env
 %{_sbindir}/opahfirev
+%exclude %{_sbindir}/opapacketcapture
 %{_sbindir}/opaportinfo
 %{_sbindir}/oparesolvehfiport
 %{_sbindir}/opasaquery
@@ -129,6 +123,7 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_mandir}/man1/opagetvf_env.1.gz
 %{_mandir}/man1/opahfirev.1.gz
 %{_mandir}/man1/opainfo.1.gz
+%exclude %{_mandir}/man1/opapacketcapture.1.gz
 %{_mandir}/man1/opapmaquery.1.gz
 %{_mandir}/man1/opaportconfig.1.gz
 %{_mandir}/man1/opaportinfo.1.gz
@@ -362,6 +357,8 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_mandir}/man8/opafirmware.8.gz
 %{_mandir}/man8/opaextractmissinglinks.8.gz
 %{_mandir}/man8/opa2rm.8.gz
+%exclude %{_usrsrc}/opa
+%exclude %{_usrsrc}/opamgt
 %{_sysconfdir}/opa/opamon.si.conf
 # Replace opamon.si.conf, as it's a template config file.
 %config(noreplace) %{_sysconfdir}/opa/opafastfabric.conf
@@ -402,6 +399,10 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_includedir}/opamgt
 
 %changelog
+* Tue May 25 2021 Honggang Li <honli@redhat.com> - 10.11.0.1.1-1
+- Rebase to latest upstream release v10.11.0.1.1
+- Resolves: bz1920718
+
 * Mon Nov 16 2020 Honggang Li <honli@redhat.com> - 10.10.3.0.11-1
 - Rebase to latest upstream release v10.10.3.0.11
 - Resolves: bz1821734, bz1886812
