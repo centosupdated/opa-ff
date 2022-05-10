@@ -1,6 +1,6 @@
 Name:    opa-ff
 Epoch: 1
-Version: 10.11.0.1.1
+Version: 10.11.0.2
 Release: 1%{?dist}
 Summary: Intel Omni-Path basic tools and libraries for fabric management
 License: BSD or GPLv2
@@ -9,7 +9,7 @@ Url: https://github.com/cornelisnetworks/opa-ff
 # git clone https://github.com/cornelisnetworks/opa-ff.git
 # cd opa-ff
 # git archive --format=tar --prefix=opa-ff-%{version}/ \
-# 33b114edae0b0e118dd61b07dd5048d7dbd96d77 | xz > opa-ff-%{version}.tar.xz
+# 070368dd2a2cc353b66351b989fb5fa75576f7de | xz > opa-ff-%{version}.tar.xz
 Source: %{name}-%{version}.tar.xz
 
 Patch0008: 0001-Link-executables-with-pie.patch
@@ -399,6 +399,10 @@ BUILDDIR=%{_builddir} DESTDIR=%{buildroot} LIBDIR=%{_libdir} DSAP_LIBDIR=%{_libd
 %{_includedir}/opamgt
 
 %changelog
+* Tue Nov 09 2021 Honggang Li <honli@redhat.com> - 10.11.0.2-1
+- Rebase to latest upstream release v10.11.0.2
+- Resolves: bz1989157
+
 * Tue May 25 2021 Honggang Li <honli@redhat.com> - 10.11.0.1.1-1
 - Rebase to latest upstream release v10.11.0.1.1
 - Resolves: bz1920718
